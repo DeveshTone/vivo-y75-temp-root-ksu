@@ -2475,8 +2475,20 @@ int permmap_run(void) {
     if (fd >= 0) close(fd);
   }
   /* The fake ebitmap node lives in the payload page: keep the process (and its
-   * reclaim fds) alive forever, or permissive_map dangles. */
+   * reclaim fds) alive forever, or permissive_map dangles.
+   * Detach from the launching session (same pattern as rootd_serve/Y75_LINGER)
+   * so Termux/rish exit does not SIGHUP-kill the keeper. */
   pr_success("permmap: holding the fake node page; reboot to reset\n");
+  setsid();
+  signal(SIGHUP, SIG_IGN);
+  signal(SIGTERM, SIG_IGN);
+  signal(SIGINT, SIG_IGN);
+  signal(SIGQUIT, SIG_IGN);
+  signal(SIGPIPE, SIG_IGN);
+  {
+    int dn = open("/dev/null", O_RDWR);
+    if (dn >= 0) { dup2(dn, 0); dup2(dn, 1); dup2(dn, 2); if (dn > 2) close(dn); }
+  }
   for (;;) sleep(300);
 }
 
