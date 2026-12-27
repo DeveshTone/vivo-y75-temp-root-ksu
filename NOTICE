@@ -27,7 +27,7 @@ Third-party components and references
 
 This repository contains the complete Corresponding Source for
 `payload/y75_full`, the prebuilt static aarch64 payload (SHA-256
-`01f287e5…`), and the official daily-use zip
-`dist/y75_rootkit_20261225_stable.zip` (SHA-256 `ea10e3e7…`).
+`185cce05…`), and the official daily-use zip
+`packages/y75_rootkit_20261225_stable.zip` (SHA-256 `40d5dfbf…`).
 `tools/build.sh` reproduces the payload bit-for-bit with
 `aarch64-linux-gnu-gcc`; `tools/verify_hashes.sh` checks all tracked files.

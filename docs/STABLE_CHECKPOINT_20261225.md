@@ -9,14 +9,20 @@ This checkpoint marks the daily-use root build: the Dec 23 proven exploit
 device at `/sdcard/Download/y75_rootkit_20261225_stable.zip` and unpacked at
 `/sdcard/Download/rootkit_dec25_stable/`; this repository publishes both the
 patched source and the prebuilt payload (`payload/y75_full`), with the full zip
-in `dist/y75_rootkit_20261225_stable.zip`.
+in `packages/y75_rootkit_20261225_stable.zip`.
+
+**Bug A fix (2026-12-26):** `permmap_run()` later received the same detach
+pattern (`setsid()`, `SIG_IGN` for HUP/TERM/INT/QUIT/PIPE, `/dev/null` stdio) so
+the two keepers pinning `policydb.permissive_map` survive session teardown too.
+Verified on boot `39d752e3…` (PIDs `8330`/`11769`, `PPID 1`, `SigIgn=0000002000005007`,
+`Enforcing=1`). Deployed payload `185cce05…`, complete 12-file zip `40d5dfbf…`.
 
 ## Artifacts and hashes
 
 | Artifact | SHA-256 |
 | :--- | :--- |
-| `payload/y75_full` (deployed, in repo) | `01f287e591744389c317f64392743ed090a34035cd849ff2fb58e15541c49e42` |
-| `y75_rootkit_20261225_stable.zip` (device copy) | `ea10e3e7a2055fd4a35497fe472a707b62097c655db58b68fd00944a4d52eca7` |
+| `payload/y75_full` (deployed, in repo) | `185cce0526f1efcc61b718a524c2221d02e27465d47e7c3391107a63518d95ee` |
+| `y75_rootkit_20261225_stable.zip` (device copy) | `40d5dfbfefe412e9673fa2b6d208cf543362f1c6fd9ebb6aaeede5064b6e9ef5` |
 | `tmp/rootme.sh` | `6ebe95398d9367f2f042a6583fb2991df1de05560746956aecdb519ee89f1ac7` |
 | `tmp/starter.sh` | `3718928ab9bca875c5e996117d65c3319cbe26bf220b29541750981841093715` |
 | `termux/rootclient` | `fdaef4e764d34cdc060aa067e8d597d3f322f847fbf338b5f8893032ee9bdf27` |
@@ -32,7 +38,7 @@ aarch64-linux-gnu-gcc -O2 -Isrc -Itargets/y75_389 -Ithird_party/zlib \
   -Wno-unused-function third_party/zlib/libz.a
 ```
 
-Verified bit-for-bit against `payload/y75_full` (SHA-256 `01f287e5…`).
+Verified bit-for-bit against `payload/y75_full` (SHA-256 `185cce05…`).
 
 ## Failure diagnosed
 

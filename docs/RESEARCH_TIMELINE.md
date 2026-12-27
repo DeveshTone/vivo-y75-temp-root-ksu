@@ -18,6 +18,7 @@ firmware retrieval was the first step**, before any exploit or root work.
 | 2026-12-25 ~06:55 | Dec 23 zip root succeeded on boot `9566ad5c…`; after Termux exited the helper died (`root helper gone`, stale socket, uid-0 zombie `27006` exit 0) | live `/proc` observation, `logs/` |
 | 2026-12-25 ~14:56 | **Stable checkpoint:** minimal `rootd_serve()` detach patch built as `01f287e5…`, installed via Termux `install.sh`, root once on boot `8860e919…`; anchor `10276` survived `am force-stop com.termux`; selective Enforcing verified; 2-hour read-only soak **passed 24/24** (15:13–17:13 IST) | `docs/STABLE_CHECKPOINT_20261225.md`, local `logs/postroot_soak_20261225.log` |
 | 2026-12-25 ~16:09 | Device `/data/local/tmp` cleaned to only the official stable build; offline documentation and this public repository published; older incorrect research repo made private | local `DAILY_ROOT_ZIP_OFFICIAL.md`, `STABLE_FIX_20261225.md`, `RESUME_HERE.md` |
+| 2026-12-26 ~17:00 | **Bug A fix:** `permmap_run()` detached with `setsid()`, `SIG_IGN`, `/dev/null` so session teardown cannot kill the two `permmap` keepers; payload `185cce05…`, complete 12-file zip `40d5dfbf…` verified on boot `39d752e3…` with `Enforcing=1` | `src/rootchain.c`, `checkpoints/20261225_STABLE/MANIFEST.txt`, `packages/y75_rootkit_20261225_stable.zip` |
 
 ## Key lessons carried into the stable checkpoint
 

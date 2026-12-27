@@ -23,14 +23,14 @@ Adaptation, helper-lifetime fix, verification scripts and documentation were **A
 Patched source, target definitions, zlib and prebuilt `payload/y75_full` are included. Reproduce bit-for-bit with `aarch64-linux-gnu-gcc`:
 
 ```sh
-./tools/build.sh            # asserts sha256 01f287e5…
+./tools/build.sh            # asserts sha256 185cce05…
 ./tools/verify_hashes.sh    # checks all tracked files
 ```
 
 | Artifact | SHA-256 |
 | :--- | :--- |
-| `payload/y75_full` | `01f287e591744389c317f64392743ed090a34035cd849ff2fb58e15541c49e42` |
-| `packages/y75_rootkit_20261225_stable.zip` | `ea10e3e7a2055fd4a35497fe472a707b62097c655db58b68fd00944a4d52eca7` |
+| `payload/y75_full` | `185cce0526f1efcc61b718a524c2221d02e27465d47e7c3391107a63518d95ee` |
+| `packages/y75_rootkit_20261225_stable.zip` | `40d5dfbfefe412e9673fa2b6d208cf543362f1c6fd9ebb6aaeede5064b6e9ef5` |
 
 ## Run (Termux + Shizuku)
 
@@ -71,7 +71,7 @@ Verified on boot `8860e919…`: anchor PID `10276` uid 0, own session, `SigIgn=0
 src/                          Patched source
 targets/y75_389/              Device-specific target constants
 third_party/zlib/             Cross-built static zlib
-payload/y75_full              Prebuilt payload (01f287e5…)
+payload/y75_full              Prebuilt payload (185cce05…)
 packages/*.zip                Official install zip
 checkpoints/20261225_STABLE/  Installer, scripts, Termux clients, payload
 docs/                         Documentation
