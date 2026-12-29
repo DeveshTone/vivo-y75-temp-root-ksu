@@ -14,10 +14,10 @@ defensive analysis and cleaner scripts, subject to:
    `payload/y75_full` via `tools/build.sh`, refresh
    `checkpoints/20261225_STABLE/MANIFEST.txt`, and update the pinned hash in
    `README.md`, `NOTICE` and the relevant checkpoint doc.
-4. **Safety first.** Do not re-enable `;thermal=off`, `;charge_bypass=on`,
-   `DISABLE_THERMAL_SERVICES=1` or `UNLOCK_FPS_THERMAL=true` in paired configs;
-   do not kill `y75_full permmap` or `y75_full credswap` processes during a
-   live root session.
+4. **Safety first.** Do not disable thermal or charging protections in any
+   module/profile config (thermal-off, charge-bypass, FPS thermal unlock);
+   this repo ships no module configs. Do not kill `y75_full permmap` or
+   `y75_full credswap` processes during a live root session.
 5. **Evidence over claims.** Include boot_id, hashes, `/proc` or `dmesg`
    evidence, and state what was not verified.
 6. **KernelSU layer is GPL-2.0.** `kernelsu/kit/tmp/kernelsu-y75.ko` and
