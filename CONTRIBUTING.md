@@ -1,30 +1,71 @@
 # Contributing
 
-This repository documents an authorized-device, RAM-only temporary root for the
-vivo Y75 V2117. Contributions are welcome for documentation, verification logs,
-defensive analysis and cleaner scripts, subject to:
+## About this project
 
-1. **Authorized hardware only.** No instructions for devices you do not own or
-   are not permitted to test.
-2. **No persistence or flashing.** Do not propose boot/system/vendor writes,
-   bootloader unlocks or OTA tampering. RAM-only KernelSU **late-load** (the
-   `kernelsu/` layer) is in scope — it is cleared on reboot and writes nothing —
-   but boot-integrated or permanent KernelSU/Magisk/LKM installs are not.
-3. **Keep builds reproducible.** Any change to `src/` must rebuild
-   `payload/y75_full` via `tools/build.sh`, refresh
-   `checkpoints/20261225_STABLE/MANIFEST.txt`, and update the pinned hash in
-   `README.md`, `NOTICE` and the relevant checkpoint doc.
-4. **Safety first.** Do not disable thermal or charging protections in any
-   module/profile config (thermal-off, charge-bypass, FPS thermal unlock);
-   this repo ships no module configs. Do not kill `y75_full permmap` or
-   `y75_full credswap` processes during a live root session.
-5. **Evidence over claims.** Include boot_id, hashes, `/proc` or `dmesg`
-   evidence, and state what was not verified.
-6. **KernelSU layer is GPL-2.0.** `kernelsu/kit/tmp/kernelsu-y75.ko` and
+This repository documents a RAM-only temporary root and KernelSU late-load
+setup for the **vivo Y75 4G (`V2117`)** on firmware
+`PD2150F_EX_A_38.21.9` and kernel `4.14.186-gc22a764f2-dirty`.
+
+It contains:
+
+- the reproducible GhostLock (`CVE-2026-43499`) root payload and source;
+- the device-built 4.14 KernelSU kernel module, patches and rebuild notes;
+- device (Termux) and laptop (adb) starters;
+- measured evidence, hashes and limitations.
+
+The project targets the exact device, firmware and kernel documented in
+[docs/DEVICE_AND_TARGET.md](docs/DEVICE_AND_TARGET.md). It is not a
+general-purpose root tool or a bootloader-unlock method.
+
+## Ways to contribute
+
+- **Verification reports** from owners of the same model, firmware, kernel
+  and page size (4096).
+- **Documentation fixes** — unclear steps, broken links, incorrect hashes.
+- **Script improvements** that preserve the RAM-only design.
+- **Bug reports** with the exact command, output and boot state.
+
+Ports for other devices or firmware builds belong in their own repositories;
+this project stays tied to its documented target.
+
+## Ground rules
+
+1. **Authorized hardware only.** Test only on devices you own or are
+   permitted to test.
+2. **RAM-only scope.** Do not add boot, system or vendor image writes,
+   bootloader unlocking, OTA modification, or persistent root/LKM installs.
+   KernelSU late-load here is cleared by a manual reboot.
+3. **Evidence over claims.** Include the firmware build, kernel, page size,
+   `boot_id`, the commands and their output, and state what was not verified.
+4. **Keep builds reproducible.** Changes under `src/` must rebuild
+   `payload/y75_full` with `tools/build.sh` and update the pinned hashes and
+   `checkpoints/20261225_STABLE/MANIFEST.txt`.
+5. **KernelSU layer is GPL-2.0.** `kernelsu/kit/tmp/kernelsu-y75.ko` and
    `kernelsu/patches/` derive from MengWanYu's GPL-2.0 4.14 port. Keep the
-   Corresponding Source complete (upstream link + patches); refresh
-   `kernelsu/BUILD.md`, `packages/SHA256SUMS.txt`, the repo MANIFEST and the
-   README hash table when the module changes.
+   patch series and [kernelsu/BUILD.md](kernelsu/BUILD.md) in sync.
+6. **No re-hosting third-party binaries.** Link to the official upstream
+   releases for the KernelSU Manager APK and `ksud`. Do not bundle modules or
+   third-party APKs.
+7. **Privacy.** Never post serial numbers, IMEIs, account names or personal
+   data.
 
-See [docs/STABILITY_RESEARCH.md](docs/STABILITY_RESEARCH.md) for the local
-stability rules this checkpoint follows.
+## Submitting a change
+
+1. Open an issue for larger changes or a new verification result.
+2. Keep pull requests focused and explain what changed and how it was tested.
+3. Run the repository checks before submitting:
+
+   ```sh
+   ./tools/verify_hashes.sh
+   ```
+
+   For module changes, follow [kernelsu/BUILD.md](kernelsu/BUILD.md) and
+   confirm the baked module passes `kernelsu/kit/tmp/_ko_check.py`
+   (`KO_STATIC_OK`).
+
+## Safety
+
+Temporary root exercises a kernel memory-corruption bug. A failed attempt can
+panic or reboot the device. Back up data you cannot lose and read
+[docs/LIMITATIONS.md](docs/LIMITATIONS.md) before running or changing
+anything.
