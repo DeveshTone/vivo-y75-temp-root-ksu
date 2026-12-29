@@ -9,6 +9,7 @@ kernel `4.14.186-gc22a764f2-dirty`), boot `a5d9b330…`, 2026-12-29.
 | `bake_determinism.txt` | the baker reproduces the on-device-verified module byte-for-byte | offline: `kernelsu/kit/tmp/` + python3 (no device) |
 | `gateB_insmod.log` | `insmod` of the baked module → `KSU_LIVE`, `version 32525`, no panic, Enforcing kept | on a rooted device: `ksu-up-laptop.sh` |
 | `gateD_lateload.log` | `ksud late-load` activates services + sepolicy + system.prop + Manager | on a rooted device: after Gate B |
+| `manager_working_32525.jpg` | Manager UI: **Working [Jailbreak mode]**, version `32525-6`, Manager `3.2.5-CoolAPK-MengWanYu (32525-6)`, kernel `4.14.186-gc22a764f2-dirty`, device `vivo V2117`, SELinux **Enforcing** (fingerprint `vivo/2116i/2116:13/TP1A.220624.014/compiler09011945:user/release-keys`) | visual check; cross-reference Gate D |
 
 Root-side stability evidence (2-hour soak, 24/24 samples) is in
 [`docs/STABLE_CHECKPOINT_20261225.md`](../docs/STABLE_CHECKPOINT_20261225.md).

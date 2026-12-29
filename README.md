@@ -81,7 +81,7 @@ the owner's V2117 and is backed by hashes and logs in [`evidence/`](evidence/).
 | Bake | template + verified slide reproduces the on-device module **byte-for-byte** (`b8be7fb5…`) | [evidence/bake_determinism.txt](evidence/bake_determinism.txt) |
 | `insmod` | `INSMOD_RC=0`, `KSU_LIVE`, `version 32525`, `late_load true`, no panic | [evidence/gateB_insmod.log](evidence/gateB_insmod.log) |
 | `late-load` | module daemon started, `sepolicy.rule` sockets alive, `system.prop` applied | [evidence/gateD_lateload.log](evidence/gateD_lateload.log) |
-| Manager | `me.weishu.kernelsu` `versionCode 32525` == module version; modules update from Manager | evidence/gateD |
+| Manager | **Working [Jailbreak mode]**, version `32525-6`; Manager `3.2.5-CoolAPK-MengWanYu (32525-6)`; modules install/update from Manager | [screenshot](evidence/manager_working_32525.jpg), [gateD](evidence/gateD_lateload.log) |
 
 ## Quick start
 

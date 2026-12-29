@@ -13,6 +13,9 @@ obtained read-only from vivo's global update service — see
 | OEM model / hw | `PD2150CF_EX` / `PD2150F_EXMA` |
 | Build | `PD2150F_EX_A_38.21.9` (`PD2150CF_EX_A_38.21.9`) |
 | Version field | `PD2150F_EX_IN_PD2150F_EXMA_38.21.9` |
+| Device codename | `2116` (`ro.product.device`) |
+| Vendor release | `12` (`ro.vendor.build.version.release`) |
+| Build fingerprint | `vivo/2116i/2116:13/TP1A.220624.014/compiler09011945:user/release-keys` |
 | Kernel | `4.14.186-gc22a764f2-dirty` (`#1 SMP PREEMPT Tue Sep 1 19:59:24 CST 2026`) |
 | Android | 13 (SDK 33), Funtouch OS 13 Global |
 | Region / language | `IN` / `en_US`, `ro.vgc.cust.name=NULL` |
