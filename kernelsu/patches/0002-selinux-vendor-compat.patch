@@ -1,0 +1,201 @@
+--- a/selinux/selinux.c
++++ b/selinux/selinux.c
+@@ -88,14 +88,12 @@
+     selinux_state.enforcing = enforce;
+ #endif
+ #else
+-    /* y7s-adapt P34: 本机 android-4.14 backport 是 struct selinux_state
+-     * @0xffffff80097eebf8（ro_after_init，运行期存活），enforcing 是 bool 字节
+-     * @state+1=0xffffff80097eebf9（avc_denied ldrb [x0,#1] 实证）。
+-     * 旧值 0xffffff8009951f54 是 __initdata 引导副本（selinux_init 读取后
+-     * free_initmem 释放→pte=0，见 dumps/p2abs11-pstore 窗口⑧崩溃）。 */
+-    bool *pe = (bool *)ksu_koreloc_resolve("selinux_enforcing");
+-    if (pe)
+-        *pe = enforce;
++    /* y7s-adapt P34v2 (2026-12-27): this vendor kernel keeps selinux_state
++	ro_after_init, so a direct module write faults (Gate B panic: setenforce+0x2c
++	write-to-RO at selinux_state+1+slide). Enforcing is toggled via
++	/sys/fs/selinux/enforce from userspace instead (proved on the stable root).
++	No-op here; getenforce() still reads the byte. */
++	(void)enforce;
+ #endif
+ }
+ 
+@@ -227,6 +225,14 @@
+ 
+ bool is_task_ksu_domain(const struct cred *cred)
+ {
++    /* y7s-adapt P62v2 (2026-12-27): this device's policy has no ksu domain, so
++     * cache_sid() leaves cached_su_sid == 0 and is_sid_match() would take its
++     * __security_secid_to_secctx() string fallback - which faults on this vendor
++     * kernel (post-insmod panic: is_ksu_domain+0x38 paging request at 0x227652fb,
++     * reached via the sucompat faccessat hook for uid 0). No ksu domain means no
++     * task is in it: answer false without touching the fallback. */
++    if (!cached_su_sid)
++        return false;
+     return is_sid_match(cred, cached_su_sid, KERNEL_SU_CONTEXT);
+ }
+ 
+@@ -267,45 +273,42 @@
+ }
+ 
+ /* ---- y7s-adapt P62 (begin): PD2157-style permissive_map degrade ----
+- * 偏移证据链见 tools/ksu_414_patch.py do_p62_restore_domain 注释；断言集
+- * tools/p62_offsets_probe.c（donor ss 头与设备 IDA 逐点一致）。 */
++ * v2 (2026-12-27): device-verified constants only - no policydb struct walk.
++ * Gate B panic 2026-12-27: y7s_p62_setup_permissive+0x1a0 faulted reading
++ * p_types.table through the stock policydb layout; this vendor kernel shifted
++ * fields inside policydb by +8, so the stock offsets read garbage (table=4,
++ * fault at NULL+0xc). Replaced with offsets/values verified on the device:
++ *   - permissive_map = selinux_ss + 0x1d0  (device security_compute_av
++ *     0x84aebe4 "add x0,x28,#0x1d0"; bootstrap PERM_MAP_OFF writes landed).
++ *   - type values from the device's own precompiled_sepolicy via libsepol
++ *     (research/selinux/dump_types), cross-checked against the bootstrap's
++ *     known kernel=816 / shell=1406 / untrusted_app=1438 / _27=1441.
++ *   - the ksu domain is absent from this policy (that is why we degrade). */
+ #include <linux/slab.h>
+ #include <linux/string.h>
+ #include "policydb.h"
+ 
+ struct y7s_selinux_ss {
+-	void *sidtab;                    /* 设备 +0x0（security_compute_av 链，不用） */
+-	struct policydb policydb;        /* 设备 +0x8 */
++	void *sidtab;                    /* device +0x0 (security_compute_av chain, unused) */
++	struct policydb policydb;        /* device +0x8 (unused: vendor internal offsets drifted) */
+ };
+ struct y7s_selinux_state {
+ 	u8 _head[16];                    /* enforcing@+1(P34) checkreqprot@+2(G4) initialized@+3 */
+-	void *avc;                       /* 设备 +0x10（avc_has_perm） */
+-	struct y7s_selinux_ss *ss;       /* 设备 +0x18（security_compute_av） */
++	void *avc;                       /* device +0x10 (avc_has_perm) */
++	struct y7s_selinux_ss *ss;       /* device +0x18 (security_compute_av) */
+ };
+ 
+-/* 文件域常量断言（4.14 BUILD_BUG_ON 是 do/while，文件域不可用） */
++/* ss@+0x18 is the device-verified offset (selinux_init: str x20,[x19], x19=state+0x18) */
+ typedef char y7s_p62_assert_ss_off[1 - 2*!(offsetof(struct y7s_selinux_state, ss) == 24)];
+-typedef char y7s_p62_assert_pdb_off[1 - 2*!(offsetof(struct y7s_selinux_ss, policydb) == 8)];
+-typedef char y7s_p62_assert_permmap[1 - 2*!(offsetof(struct policydb, permissive_map) == 448)];
+-typedef char y7s_p62_assert_ptypes[1 - 2*!(offsetof(struct policydb, symtab) + sizeof(struct symtab) * SYM_TYPES + offsetof(struct symtab, table) == 56)];
+ 
+-static struct policydb *y7s_p62_policydb(void)
+-{
+-	unsigned long sa = ksu_koreloc_resolve("selinux_state");
+-	struct y7s_selinux_state *st;
++/* device-verified: permissive_map lives at selinux_ss+0x1d0 (see header note) */
++#define Y7S_P62_PERMMAP_OFF 0x1d0
+ 
+-	if (!sa)
+-		return NULL;
+-	st = (struct y7s_selinux_state *)sa;
+-	if (!st->ss)
+-		return NULL;
+-	return &st->ss->policydb;
+-}
+-
+-/* xpad_perm4 p4_set_bit 的 384-bit 节点形态：新节点 kzalloc 满初始化后才
+- * publish（ebitmap_get_bit 沿 next 链依赖序看到完整节点，免锁）。取舍：若
+- * vivo 运行期重载 policy，kzalloc 节点会被内核 kmem_cache_free 释放——
+- * 研究机上接受（PD2157 成品同款取舍）。 */
++/* xpad_perm4 p4_set_bit 384-bit node shape: a new node is kzalloc'd and fully
++ * initialised before publish (ebitmap_get_bit walks the next chain in order and
++ * sees a complete node, so no lock is needed). Trade-off: if vivo reloads the
++ * policy at runtime the kzalloc node is freed by kmem_cache_free - accepted on
++ * a research device (same trade-off as the PD2157 reference). */
+ static int y7s_p62_set_perm_bit(struct ebitmap *map, u32 value)
+ {
+ 	struct ebitmap_node *n, *prev = NULL, *neu;
+@@ -334,44 +337,31 @@
+ 	return 0;
+ }
+ 
+-static u32 y7s_p62_find_type_value(struct policydb *db, const char *name)
+-{
+-	struct hashtab *h;
+-	u32 i;
+-
+-	if (!db || !db->p_types.table)
+-		return 0;
+-	h = db->p_types.table;
+-	for (i = 0; i < h->size; i++) {
+-		struct hashtab_node *node;
+-		for (node = h->htable[i]; node; node = node->next) {
+-			struct type_datum *t;
+-			if (!node->key || !node->datum)
+-				continue;
+-			t = (struct type_datum *)node->datum;
+-			if (t->attribute)
+-				continue;
+-			if (!strcmp((const char *)node->key, name))
+-				return t->value;
+-		}
+-	}
+-	return 0;
+-}
+-
+ void y7s_p62_setup_permissive(void)
+ {
+-	/* PD2157 docs/05 §6 域清单（+su/ksu 探测） */
+-	static const char *const y7s_p62_domains[] = {
+-		"init", "shell", "untrusted_app", "untrusted_app_25",
+-		"untrusted_app_27", "untrusted_app_29",
+-		"platform_app", "priv_app", "su", "ksu",
++	/* Resolved from the device's own precompiled_sepolicy with libsepol
++	 * (research/selinux/dump_types), cross-verified against the bootstrap's
++	 * known values: init=799 platform_app=858 priv_app=863 shell=1406
++	 * su=1414 untrusted_app=1438 untrusted_app_29=1440 untrusted_app_27=1441
++	 * untrusted_app_25=1442. kernel=816 is already covered by the bootstrap's
++	 * forged map. The ksu domain does not exist in this policy (hence the
++	 * degrade), so it is not listed. */
++	static const u32 y7s_p62_types[] = {
++		799, 858, 863, 1406, 1414, 1438, 1440, 1441, 1442,
+ 	};
+-	struct policydb *db = y7s_p62_policydb();
++	unsigned long sa = ksu_koreloc_resolve("selinux_state");
++	struct y7s_selinux_state *st;
++	struct ebitmap *pmap;
+ 	u32 sid = 0;
+-	int err, set = 0, miss = 0, i;
++	int err, i, set = 0;
+ 
+-	if (!db) {
+-		pr_err("y7s P62: selinux_state/policydb unresolved, permissive degrade NOT armed\n");
++	if (!sa) {
++		pr_err("y7s P62: selinux_state unresolved, permissive degrade NOT armed\n");
++		return;
++	}
++	st = (struct y7s_selinux_state *)sa;
++	if (!st->ss) {
++		pr_err("y7s P62: selinux_state.ss unresolved, degrade NOT armed\n");
+ 		return;
+ 	}
+ 	err = security_secctx_to_secid(KERNEL_SU_CONTEXT, strlen(KERNEL_SU_CONTEXT), &sid);
+@@ -380,23 +370,15 @@
+ 		return;
+ 	}
+ 	pr_info("y7s P62: no ksu domain (err=%d sid=%u), arming permissive_map degrade\n", err, sid);
+-	for (i = 0; i < (int)ARRAY_SIZE(y7s_p62_domains); i++) {
+-		u32 v = y7s_p62_find_type_value(db, y7s_p62_domains[i]);
+-		if (!v) {
+-			pr_info("y7s P62: type '%s' miss\n", y7s_p62_domains[i]);
+-			miss++;
+-			continue;
+-		}
+-		if (y7s_p62_set_perm_bit(&db->permissive_map, v)) {
+-			pr_err("y7s P62: '%s' bit set FAILED\n", y7s_p62_domains[i]);
+-			miss++;
++	pmap = (struct ebitmap *)((char *)st->ss + Y7S_P62_PERMMAP_OFF);
++	for (i = 0; i < (int)ARRAY_SIZE(y7s_p62_types); i++) {
++		if (y7s_p62_set_perm_bit(pmap, y7s_p62_types[i])) {
++			pr_err("y7s P62: bit set FAILED value=%u\n", y7s_p62_types[i]);
+ 			continue;
+ 		}
+-		pr_info("y7s P62: permissive bit '%s' = %u\n", y7s_p62_domains[i], v);
+ 		set++;
+ 	}
+-	pr_info("y7s P62: degrade armed set=%d miss=%d highbit=%u\n",
+-		set, miss, db->permissive_map.highbit);
++	pr_info("y7s P62: degrade armed set=%d highbit=%u\n", set, pmap->highbit);
+ 	if (!set)
+ 		pr_err("y7s P62: NO permissive bits set - escape lands in app/shell domain unpermissive\n");
+ }

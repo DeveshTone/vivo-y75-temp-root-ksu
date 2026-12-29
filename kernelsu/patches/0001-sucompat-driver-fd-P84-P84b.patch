@@ -1,0 +1,104 @@
+--- a/feature/sucompat.c
++++ b/feature/sucompat.c
+@@ -19,6 +19,7 @@
+ 
+ #include "arch.h"
+ #include "policy/allowlist.h"
++extern uid_t ksu_manager_appid;   /* y7s-adapt P84: manager_identity.h is_manager() */
+ #include "policy/feature.h"
+ #include "klog.h" // IWYU pragma: keep
+ #include "runtime/ksud.h"
+@@ -199,6 +200,19 @@
+ module_param_named(dbg_srb, ksu_dbg_srb, int, 0644);
+ module_param_named(dbg_srbmiss, ksu_dbg_srbmiss, int, 0644);
+ 
++/* y7s-adapt P84: Manager root-shell fix (Manager app uid -> bundled libksud.so).
++ * Manager's Java layer (libsu) spawns "<nativeLibraryDir>/libksud.so debug su"
++ * as a child of the app. Android's UNIXProcess closeDescriptors() closes every
++ * inherited fd before exec and the app seccomp filter blocks the reboot-magic
++ * fallback, so libksud dies with "blocked by seccomp" / "kernel=0". Install the
++ * [ksu_driver] fd on the exec'd image right after a successful exec; libksud
++ * scans /proc/self/fd, then grant_root() drops the app seccomp (P64) and becomes
++ * root. Repro data: dbg_mgrlib = matched execs, dbg_mgrlibhit = fd installed. */
++static int ksu_dbg_mgrlib;
++static int ksu_dbg_mgrlibhit;
++module_param_named(dbg_mgrlib, ksu_dbg_mgrlib, int, 0644);
++module_param_named(dbg_mgrlibhit, ksu_dbg_mgrlibhit, int, 0644);
++
+ static long ksu_handle_execve_sucompat_common(const char __user **filename_user,
+                                               const char __user *const __user *argv_user, unsigned long envp,
+                                               bool execveat, int orig_nr, struct pt_regs *regs)
+@@ -233,6 +247,73 @@
+         goto do_orig_execve;
+     }
+ 
++    /* y7s-adapt P84/P84b: install the driver fd post-exec for KSU-daemon
++     * execs. P84 = Manager app (uid=manager) running its bundled libksud.so
++     * "debug su" root-shell spawn. P84b = the Manager root shell (uid 0)
++     * running "libksud/ksud module install|uninstall|...". Both run after
++     * Android's closeDescriptors() (which dropped any inherited driver fd);
++     * P84b's children also cannot use the reboot-magic fallback because the
++     * root shell still carries the app seccomp filter (P64 drop bails on
++     * layout mismatch). Install the fd directly, like sucompat's
++     * ksu_install_su_fd() does after execveat(). */
++    if (unlikely(argv_user != NULL) &&
++        (ksu_manager_appid == y7s_dev_uid() % 100000 || y7s_dev_uid() == 0)) {
++        char y7s_lp[256];
++        char y7s_a1[8];
++        char y7s_a2[8];
++        const char __user *y7s_p1 = NULL;
++        const char __user *y7s_p2 = NULL;
++        long y7s_n = strncpy_from_user(y7s_lp, fn, sizeof(y7s_lp) - 1);
++        int y7s_hit = 0;
++
++        if (y7s_n > 0) {
++            size_t y7s_l;
++            size_t y7s_i = ((size_t)y7s_n >= sizeof(y7s_lp)) ? (sizeof(y7s_lp) - 1) : (size_t)y7s_n;
++            y7s_lp[y7s_i] = '\0';
++            y7s_l = strlen(y7s_lp);
++            if ((y7s_l >= sizeof("/libksud.so") - 1 &&
++                 !strcmp(y7s_lp + y7s_l - (sizeof("/libksud.so") - 1), "/libksud.so")) ||
++                (y7s_l >= sizeof("/ksud") - 1 &&
++                 !strcmp(y7s_lp + y7s_l - (sizeof("/ksud") - 1), "/ksud"))) {
++                if (y7s_dev_uid() == 0) {
++                    /* y7s-adapt P84b: the Manager root shell (uid 0) running a
++                     * KSU-daemon command (module install/uninstall/...). That
++                     * child has no inherited fd and the root shell still carries
++                     * the app seccomp filter (P64 drop bails on layout
++                     * mismatch), so the reboot-magic fallback is blocked; hand
++                     * it the fd directly. Any argv is accepted. */
++                    y7s_hit = 1;
++                } else {
++                    long y7s_r1 = copy_from_user(&y7s_p1, argv_user + 1, sizeof(y7s_p1));
++                    long y7s_r2 = copy_from_user(&y7s_p2, argv_user + 2, sizeof(y7s_p2));
++                    memset(y7s_a1, 0, sizeof(y7s_a1));
++                    memset(y7s_a2, 0, sizeof(y7s_a2));
++                    if (!y7s_r1 && y7s_p1 && !y7s_r2 && y7s_p2 &&
++                        strncpy_from_user(y7s_a1, y7s_p1, sizeof(y7s_a1) - 1) > 0 &&
++                        strncpy_from_user(y7s_a2, y7s_p2, sizeof(y7s_a2) - 1) > 0 &&
++                        !strcmp(y7s_a1, "debug") && !strcmp(y7s_a2, "su")) {
++                        y7s_hit = 1;
++                    }
++                }
++            }
++        }
++        if (y7s_hit) {
++            int y7s_fd;
++            ksu_dbg_mgrlib++;
++            ret = ksu_call_saved_syscall(orig_nr, regs);
++            if (ret == 0) {
++                y7s_fd = ksu_install_fd();
++                if (y7s_fd >= 0) {
++                    ksu_dbg_mgrlibhit++;
++                    pr_info("y7s P84: libksud exec uid=%d fd=%d\n", y7s_dev_uid(), y7s_fd);
++                } else {
++                    pr_err("y7s P84: libksud exec uid=%d fd install failed: %d\n", y7s_dev_uid(), y7s_fd);
++                }
++            }
++            return ret;
++        }
++    }
++
+     /* y7s-adapt P82: in-kernel soft reboot. The ksud shim route is
+      * dead on this device (libsu shell dies, UMH locked), but this
+      * hook fires on EVERY execve - catch the soft-reboot argv here

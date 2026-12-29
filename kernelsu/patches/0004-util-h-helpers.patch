@@ -1,0 +1,23 @@
+--- a/include/util.h
++++ b/include/util.h
+@@ -74,6 +74,8 @@
+ #define ksu_close_fd(fd) ({ sys_close(fd); })
+ #endif
+ 
++extern struct cred *ksu_cred;
++
+ static inline struct file *ksu_filp_open_nonotify(const char *path, int flags)
+ {
+     struct path p;
+@@ -85,9 +87,9 @@
+     }
+ 
+ #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 14, 0)
+-    f = dentry_open_nonotify(&p, flags, current_cred());
++    f = dentry_open_nonotify(&p, flags, ksu_cred);
+ #else
+-    f = dentry_open(&p, flags | __FMODE_NONOTIFY, current_cred());
++    f = dentry_open(&p, flags | __FMODE_NONOTIFY, ksu_cred);
+ #endif
+ 
+     path_put(&p);

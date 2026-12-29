@@ -1,0 +1,87 @@
+--- a/infra/symbol_resolver.c
++++ b/infra/symbol_resolver.c
+@@ -10,29 +10,29 @@
+ 
+ #include "infra/symbol_resolver.h"
+ 
+-/* ---- y7s-adapt koreloc (begin) ---- */
++/* ---- y75-adapt koreloc (begin) ---- */
++/* Measured from symbols/vmlinux_389.elf + symbols/kallsyms_389.txt for
++ * PD2150F_EX_A_38.21.9 (4.14.186-gc22a764f2-dirty). See
++ * ksu_414/PHASE0_STATIC_FINDINGS.md and PHASE1_BUILD_FINDINGS.md. */
+ struct koreloc_entry {
+     const char *name;
+     unsigned long link_addr;
+ };
+ static const struct koreloc_entry koreloc_table[] = {
+-    { "_text", 0xffffff8008080800UL },          /* slide 锚点（kallsyms 可查） */
+-    { "sys_call_table", 0xffffff8009152000UL }, /* [0]=io_setup [48]=faccessat [56]=openat [63/64]=read/write */
+-    { "compat_sys_call_table", 0xffffff8009155000UL },
+-    { "sys_ni_syscall", 0xffffff80080e29b0UL },
+-    { "__arm64_sys_ni_syscall", 0xffffff80080e29b0UL }, /* 4.14 无 __arm64_sys_ 包装名，映射同地址 */
+-    { "init_task", 0xffffff8009dfbd40UL },     /* tasks 自指对 0xffffff8009dfc248 已核对 */
+-    { "init_cred", 0xffffff8009e0bfb8UL },
+-    { "selinux_enforcing", 0xffffff80097eebf9UL },      /* P34: selinux_state.enforcing bool@state+1；旧 0x9951f54=__initdata 副本已废 */
+-    { "selinux_state", 0xffffff80097eebf8UL },      /* y7s-adapt P62: 设备 sel_write_load 的 avc_has_perm 首参实证；ss@+0x18 */
+-    { "__arch_copy_to_user", 0xffffff8009117000UL },      /* y7s-adapt P73: IDA 实测，绕装载器解析直调 */
+-    { "__arch_copy_from_user", 0xffffff80091169c0UL },    /* y7s-adapt P74: IDA 实测 */
+-    { "send_sig", 0xffffff80080c7650UL },               /* y7s-adapt P82: 软重启用，设备 symtab */
+-    { "find_task_by_vpid", 0xffffff80080ded68UL },      /* y7s-adapt P82: 同上（SYM19 同址） */
+-    { "sys_reboot", 0xffffff80080daeacUL },             /* y7s-adapt P83: donor System.map，slot142 转发 */
++    { "_text", 0xffffff8008080000UL },
++    { "sys_call_table", 0xffffff8009292000UL },
++    { "init_task", 0xffffff800a43bdc0UL },
++    { "init_cred", 0xffffff800a44c3b0UL },
++    { "sys_ni_syscall", 0xffffff80080e4558UL },
++    { "__arm64_sys_ni_syscall", 0xffffff80080e4558UL },
++    { "selinux_state", 0xffffff8009998318UL },
++    { "selinux_enforcing", 0xffffff8009998319UL }, /* state+1 (bool); offsets_389.json fields.enforcing = state+1 */
+     { "security_hook_heads", KSU_KORELOC_SECURITY_HOOK_HEADS },
+-    /* { "security_hook_heads", …}：地址待 donor vmlinux 算出 offsetof(file_open)
+-     * 后由构建脚本注入（见 scripts/ksu_build.sh 注释）。 */
++    { "__arch_copy_to_user", 0xffffff800925b6c0UL },
++    { "__arch_copy_from_user", 0xffffff800925b080UL },
++    { "send_sig", 0xffffff80080c926cUL },
++    { "find_task_by_vpid", 0xffffff80080e098cUL },
++    { "sys_reboot", 0xffffff80080e6d20UL },
+ };
+ static unsigned long koreloc_slide = 0;
+ static bool koreloc_ready = false;
+@@ -50,32 +50,24 @@
+ }
+ EXPORT_SYMBOL(ksu_koreloc_resolve);
+ 
+-/* y7s-adapt P27: extern for the slide anchor (arm64 cacheflush) */
+ extern void __flush_dcache_area(void *, size_t);
+ static void __init koreloc_init(void)
+ {
+     unsigned long rt = kallsyms_lookup_name("_text");
+     if (!rt) {
+-        /* y7s-adapt P27: vendor kallsyms is PRUNED ("_text" absent).
+-         * Fall back to __flush_dcache_area: static 0xffffff80080a3f00,
+-         * present in the pruned kallsyms, AND one of the 19 und_abs
+-         * pre-solidified imports - so even without kallsyms this
+-         * module's relocated reference already carries the slide.
+-         * slide-0 on a KASLR boot made koreloc resolve sys_call_table
+-         * to unslid memory and the hook init jump into garbage
+-         * (IABT, see dumps/pstore pstore-insmod4). */
+         unsigned long anchor = kallsyms_lookup_name("__flush_dcache_area");
+         if (!anchor)
+             anchor = (unsigned long)&__flush_dcache_area;
+-        koreloc_slide = anchor - 0xffffff80080a3f00UL;
+-        pr_info("koreloc: _text pruned from kallsyms, anchor slide = 0x%lx\n", koreloc_slide);
++        koreloc_slide = anchor - 0xffffff80080a5b18UL;
++        pr_info("koreloc: _text not resolved, anchor slide = 0x%lx\n", koreloc_slide);
+     } else {
+-        koreloc_slide = rt - 0xffffff8008080800UL;
++        koreloc_slide = rt - 0xffffff8008080000UL;
+     }
+     koreloc_ready = true;
+     pr_info("koreloc: slide = 0x%lx\n", koreloc_slide);
+ }
+-/* ---- y7s-adapt koreloc (end) ---- */
++/* ---- y75-adapt koreloc (end) ---- */
++
+ 
+ // https://github.com/torvalds/linux/commit/89245600941e4e0f87d77f60ee269b5e61ef4e49
+ #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 1, 0)
