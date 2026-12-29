@@ -1,33 +1,53 @@
-Y75 V2117 Stable Temporary Root — Notices
-=========================================
+Y75 V2117 — Temporary Root + KernelSU Late-Load — Notices
+==========================================================
 
 AI-assisted work
 ----------------
-The device-specific adaptation, helper-lifetime patch, verification scripts
-and documentation in this repository were produced with AI assistance
-(OpenCode) on the owner's authorized vivo Y75 V2117.
-This is not a human line-by-line audited production security tool.
-Review all source, target offsets, timing assumptions and hashes before use.
+The device-specific adaptation (root chain and KernelSU 4.14 vendor-compat
+fixes), the Manager module-install fix (P84/P84b), the bake/verify tooling,
+verification scripts and documentation in this repository were produced with AI
+assistance (OpenCode) on the owner's authorized vivo Y75 V2117. This is not a
+human line-by-line audited production security tool. Review all source, target
+offsets, timing assumptions and hashes before use.
 
 Licensing
 ---------
-This repository's original documentation and scripts are licensed under the
-Apache License, Version 2.0 (see LICENSE). See CONTRIBUTING.md for the
-authorized-device and no-payload publication policy.
+- This repository's original documentation, scripts and root exploit source
+  (`src/`, `targets/`, `third_party/`, `payload/y75_full`) are licensed under
+  the Apache License, Version 2.0 (see LICENSE).
+- The KernelSU kernel module (`kernelsu/kit/tmp/kernelsu-y75.ko`) and
+  `kernelsu/patches/` are **GPL-2.0** derivative works of MengWanYu's 4.14
+  KernelSU port. Their Corresponding Source = the upstream repository + the
+  deltas in `kernelsu/patches/` (see `kernelsu/BUILD.md` §6).
+- See CONTRIBUTING.md for the authorized-device publication policy.
 
 Third-party components and references
 -------------------------------------
-- CVE-2026-43499 / GhostLock futex PI UAF family: upstream security research
-  and device ports.
-- KernelSnitch / futex hash research: upstream KernelSnitch project.
-- Shizuku / rish: RikkaApps (transport only, installed separately by user).
-- Android NDK / Bionic rootclient and aarch64-linux-gnu-gcc toolchain used
-  for local builds and verification.
-- Linux man-pages setsid(2), signal(7) used as daemon-detach references.
+- **MengWanYu/4.14-GhostLock-Root** (GPL-2.0) — the 4.14 KernelSU port, the
+  signed Manager APK + `ksud` (KSU_VERSION=32525), the 9-stage guide and the
+  port tools (`modpatch.py`, `und_abs.py`, `ksu_build.sh`) that this repository
+  builds on. His signed Manager/`ksud` are fetched from his Releases and are
+  **NOT re-hosted here** (hashes recorded for verification only):
+      d779d0cc8aad972e801a1418ce833f0ee864785e689d944e1f877f17ecd3dbf6  Manager APK
+      30c2761e082c484825c91223cddef6814600d9ca3950ae27b7b4f2e30031a879  ksud
+- **tiann/KernelSU** — upstream KernelSU (non-GKI integration guide; v0.9.5 was
+  the last non-GKI release).
+- **CVE-2026-43499 / GhostLock** futex PI UAF — NebuSec/CyberMeowfia (IonStack)
+  original research and device ports.
+- **bxafhss/iqoo-z6-temp-root**, **barmxds6ch/ghostlock-pd2156** — prior
+  same-CVE 4.14 MediaTek art.
+- **KernelSnitch** / futex-hash research — upstream KernelSnitch project.
+- **Shizuku / rish** — RikkaApps (transport only, installed separately by user).
+- Android NDK / Bionic `rootclient`; `aarch64-linux-gnu-gcc` + clang toolchains.
+- Linux man-pages `setsid(2)`, `signal(7)` (daemon-detach references).
 
-This repository contains the complete Corresponding Source for
-`payload/y75_full`, the prebuilt static aarch64 payload (SHA-256
-`185cce05…`), and the official daily-use zip
-`packages/y75_rootkit_20261225_stable.zip` (SHA-256 `40d5dfbf…`).
-`tools/build.sh` reproduces the payload bit-for-bit with
-`aarch64-linux-gnu-gcc`; `tools/verify_hashes.sh` checks all tracked files.
+Corresponding Source
+--------------------
+- Root payload `payload/y75_full` (SHA-256 `185cce05…`) and the zip
+  `packages/y75_rootkit_20261225_stable.zip` (`40d5dfbf…`): complete source in
+  `src/`, `targets/`, `third_party/`; `tools/build.sh` reproduces the payload
+  bit-for-bit and `tools/verify_hashes.sh` checks all tracked files.
+- KernelSU module `kernelsu/kit/tmp/kernelsu-y75.ko` (`452c88eb…`): GPL-2.0.
+  Corresponding Source = MengWanYu's `4.14-GhostLock-Root` + `kernelsu/patches/`.
+  Should that repository ever become unavailable, the corresponding source is
+  available on request from the repository owner.

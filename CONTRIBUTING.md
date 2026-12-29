@@ -7,8 +7,9 @@ defensive analysis and cleaner scripts, subject to:
 1. **Authorized hardware only.** No instructions for devices you do not own or
    are not permitted to test.
 2. **No persistence or flashing.** Do not propose boot/system/vendor writes,
-   bootloader unlocks, OTA tampering or KernelSU/LKM persistence on this
-   checkpoint.
+   bootloader unlocks or OTA tampering. RAM-only KernelSU **late-load** (the
+   `kernelsu/` layer) is in scope — it is cleared on reboot and writes nothing —
+   but boot-integrated or permanent KernelSU/Magisk/LKM installs are not.
 3. **Keep builds reproducible.** Any change to `src/` must rebuild
    `payload/y75_full` via `tools/build.sh`, refresh
    `checkpoints/20261225_STABLE/MANIFEST.txt`, and update the pinned hash in
@@ -19,6 +20,11 @@ defensive analysis and cleaner scripts, subject to:
    live root session.
 5. **Evidence over claims.** Include boot_id, hashes, `/proc` or `dmesg`
    evidence, and state what was not verified.
+6. **KernelSU layer is GPL-2.0.** `kernelsu/kit/tmp/kernelsu-y75.ko` and
+   `kernelsu/patches/` derive from MengWanYu's GPL-2.0 4.14 port. Keep the
+   Corresponding Source complete (upstream link + patches); refresh
+   `kernelsu/BUILD.md`, `packages/SHA256SUMS.txt`, the repo MANIFEST and the
+   README hash table when the module changes.
 
 See [docs/STABILITY_RESEARCH.md](docs/STABILITY_RESEARCH.md) for the local
 stability rules this checkpoint follows.
