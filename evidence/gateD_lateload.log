@@ -1,0 +1,45 @@
+# Gate D - ksud late-load activation + Manager ready (on-device, real run)
+# date      : 2026-12-29
+# boot_id   : a5d9b330-6ec2-454c-bc19-2febbc5d7a18
+# device    : vivo Y75 V2117 (PD2150F_EX), kernel 4.14.186-gc22a764f2-dirty
+# prereq    : Gate B passed (kernelsu live, ksud debug info version 32525)
+# command   : /data/adb/ksud late-load --package-name me.weishu.kernelsu
+#
+# NOTE: a performance module (PerfMTK) was installed on the test device and is
+# used here ONLY to demonstrate that late-load runs a module's service.sh,
+# loads its sepolicy.rule, and applies its system.prop. That module is NOT
+# bundled in this repo - it is user-specific. The late-load mechanism is generic.
+--------------------------------------------------------------------------------
+=== run: ksud late-load --package-name me.weishu.kernelsu ===
+LATELOAD_LAUNCH_RC=0
+
+=== service stage: module daemon started ===
+perfmtkd  pid 24820   (started by the module's service.sh via late-load)
+
+=== sepolicy.rule applied: module IPC sockets alive ===
+/proc/net/unix:
+  0000000000000000: 00000002 ... 01 397598 @perfmtkd_ctrl
+  0000000000000000: 00000002 ... 01 395336 @fg_monitor_socket
+
+=== system.prop applied (load_system_prop) ===
+[sys.perfmtk.current_profile]: [balanced]
+[sys.perfmtk.thermal_state]:   [enabled]
+[sys.perfmtk.display_fps]:     [60]
+[sys.perfmtk.battery_care]:    [0]
+[sys.perfmtk.charge_bypass]:   [0]
+[sys.perfmtk.charge_mode]:     [normal]
+
+=== ksud debug info (post late-load) ===
+version: 32525
+late_load: true
+runtime_mode: late-load
+
+=== Manager ready ===
+launched me.weishu.kernelsu (monkey/am) -> pid 26897
+versionCode=32525  versionName=3.2.5-CoolAPK-MengWanYu   (== module version 32525)
+
+=== device state ===
+KSU_LIVE   enforce=Enforcing   boot=a5d9b330  up=7274s
+
+=== dmesg panic/oops/BUG scan ===
+(clean - no panic, oops, BUG)

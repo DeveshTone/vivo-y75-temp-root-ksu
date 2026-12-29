@@ -1,0 +1,42 @@
+# Gate B - kernelsu.ko insmod (on-device, real run)
+# date      : 2026-12-29
+# boot_id   : a5d9b330-6ec2-454c-bc19-2febbc5d7a18
+# device    : vivo Y75 V2117 (PD2150F_EX), kernel 4.14.186-gc22a764f2-dirty
+# method    : ksu-up-laptop path - live slide read -> bake -> KO_STATIC_OK gate -> ONE insmod
+# note      : module baked for THIS boot's slide; never insmod without KO_STATIC_OK
+--------------------------------------------------------------------------------
+=== read LIVE slide (y75_full perfslide) ===
+SLIDE=0x8f3800000
+
+=== bake + static gate ===
+baked 35 UND -> SHN_ABS (slide=0x8f3800000)
+check: KO_STATIC_OK
+baked module sha256: 593545e075b293ec...
+
+=== push to /data/local/tmp ===
+1 file pushed, 0 skipped. 4589728 bytes
+
+PRE : boot=a5d9b330  up=7050s  enforce=Enforcing
+
+=== insmod (ONE attempt this boot) ===
+INSMOD_RC=0
+
+=== verify live ===
+KSU_LIVE
+kernelsu 131072 0 - Live 0x0000000000000000 (O)
+
+POST: boot=a5d9b330  up=7051s  enforce=Enforcing   (uptime continuous - no panic/reboot)
+
+=== ksud debug info ===
+version: 32525
+flags: 0x5
+uapi_version: 6
+features: 0x7
+lkm: true
+bundled: false
+late_load: true
+runtime_mode: late-load
+pr_build: false
+
+=== dmesg panic/oops/BUG scan ===
+(clean - no panic, oops, BUG, or "Unable to handle")

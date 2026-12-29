@@ -1,0 +1,18 @@
+# Bake determinism check (offline, no device required)
+# date(UTC): 2026-12-29T19:18:15Z
+# template : kernelsu-y75.ko sha256 452c88eb103f8bc0a54375bc737d3aec6bbd6d9e91cb2a493770913b9f0cd432
+# method   : bake the template with the 2026-12-28 on-device-verified slide
+#            0x1e2d800000 (boot 8f2e0f41, INSMOD_OK). The output MUST be byte-
+#            identical to that verified baked module (b8be7fb5...).
+
+baked 35 UND -> SHN_ABS (slide=0x1e2d800000)
+wrote /tmp/baked_det.ko
+
+baked sha256 : b8be7fb55672582b77f290280b4b730f68e83c9be5254836969f4713c81b0a45
+expected     : b8be7fb55672582b77f290280b4b730f68e83c9be5254836969f4713c81b0a45
+RESULT       : DETERMINISM_OK (reproduces the on-device-verified artifact)
+
+# static structure check of the same bake:
+SHN_ABS address-bearing: 35 unresolved UND not in exports: []
+bad slide addresses: []
+KO_STATIC_OK
