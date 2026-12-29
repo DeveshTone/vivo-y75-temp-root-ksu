@@ -1,4 +1,4 @@
-/* Generated from /home/loq/y75_diag/symbols/offsets_389.json (vmlinux_389.elf, PD2150F_EX_A_38.21.9). NO PD2156 values. */
+/* Generated from this build's offsets (vmlinux_389.elf, PD2150F_EX_A_38.21.9). NO PD2156 values. */
 #ifndef TARGET_H
 #define TARGET_H
 

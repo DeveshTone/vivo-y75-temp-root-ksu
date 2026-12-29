@@ -56,9 +56,8 @@ called `rootd_protect()` (SIGPIPE only), but had no `setsid()` and no
 process teardown sends `SIGHUP` to the foreground process group; `signal(7)`
 documents the default action of SIGHUP/SIGTERM/SIGINT as terminate. The
 coordinator's `Y75_LINGER` block already used the correct detach pattern, so
-this was a missing piece on the helper itself. Local project history had hit
-the same hazard on earlier keeper processes (`GATE5_STATUS.md:40`,
-`RESUME_HERE.md:1317-1318, 1524-1527`).
+this was a missing piece on the helper itself. Earlier device development had
+hit the same hazard on keeper processes.
 
 ## Exact diff from the Dec 23 source
 
@@ -123,8 +122,7 @@ exits on a manual reboot or any failed invariant.
 ## Honest limit
 
 The documented session-teardown failure is fixed, and all documented post-root
-invariants pass. Local research (`PLAN_IMPROVEMENTS.md:274,523`,
-`RESUME_HERE.md:1862`) still defines a 2–4 h soak as the final stability gate
-and notes `init_cred.usage` is not incremented, so a mathematical guarantee
-for arbitrary future time is not claimed. Cold-boot acquisition remains a race
-(one attempt per boot).
+invariants pass. The stability gate still defines a 2–4 h soak as the final
+check and notes `init_cred.usage` is not incremented, so a mathematical
+guarantee for arbitrary future time is not claimed. Cold-boot acquisition
+remains a race (one attempt per boot).

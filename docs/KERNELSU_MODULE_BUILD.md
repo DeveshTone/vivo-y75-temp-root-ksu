@@ -31,7 +31,7 @@ child, running as uid 0, has no driver fd).
   install/update child path), which is what actually unblocked the Manager.
 
 Verified: `dbg_mgrlib`/`dbg_mgrlibhit` counters, dmesg `y7s P84: libksud exec
-uid=0 fd=3`, and PerfMTK updating v17.3 → v18.2 **from the Manager** on boot
+uid=0 fd=3`, and a test module updating **from the Manager** on boot
 `8f2e0f41…`. This is the patch that made "install a module in the Manager"
 work on this port.
 
@@ -71,6 +71,8 @@ signed Manager.
 ## Symbol ground truth (device-specific)
 
 The 35 UND→SHN_ABS symbols baked per boot, and the `security_hook_heads`
-offset, are measured from **this** kernel's `vmlinux` / `kallsyms`
-(`symbols/offsets_389.json`, `symbols/kallsyms_389.txt`). They are not
-portable to another build — which is why the `.ko` is bound to one firmware.
+offset, are measured from **this** kernel's `vmlinux` / `kallsyms` (symbol map
+in [`kernelsu/kit/tmp/exported_symbols_389.txt`](../kernelsu/kit/tmp/exported_symbols_389.txt),
+addresses encoded in [`kernelsu/kit/tmp/p1_und_abs_y75.py`](../kernelsu/kit/tmp/p1_und_abs_y75.py)).
+They are not portable to another build — which is why the `.ko` is bound to one
+firmware.

@@ -16,11 +16,12 @@ Root-side stability evidence (2-hour soak, 24/24 samples) is in
 
 ## Note on the test module
 
-`gateD_lateload.log` shows a performance module (**PerfMTK**) being started by
-late-load. It was installed on the test device **only to demonstrate** that
-late-load runs a module's `service.sh`, loads its `sepolicy.rule`, and applies
-its `system.prop`. **That module is not part of this repo** — modules are
-user-specific. The late-load mechanism itself is generic and module-agnostic.
+`gateD_lateload.log` shows a test module (a performance-tuning module, named in
+its own log output) being started by late-load. It was installed on the test
+device **only to demonstrate** that late-load runs a module's `service.sh`,
+loads its `sepolicy.rule`, and applies its `system.prop`. **That module is not
+part of this repo** — modules are user-specific. The late-load mechanism itself
+is generic and module-agnostic.
 
 ## Reproducing the determinism check (no device)
 

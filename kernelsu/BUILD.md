@@ -19,7 +19,7 @@ you change the kernel, the Manager, or the patches.
 | KernelSU base | MengWanYu `build/ksu-src` (GPL-2.0) |
 | Our patches | `patches/0001…0004` (apply on top of his base) |
 | Toolchain | `clang-21` (`--target=aarch64-linux-gnu`) + `aarch64-linux-gnu-{ld,ar,nm,objcopy}` + `ld.lld-21` |
-| Symbol ground truth | `symbols/kallsyms_389.txt`, `symbols/offsets_389.json` (from `vmlinux_389.elf`) |
+| Symbol ground truth | `kit/tmp/exported_symbols_389.txt` and the addresses in `kit/tmp/p1_und_abs_y75.py` (measured from this build's `vmlinux`) |
 
 ## 2. Apply our patches
 

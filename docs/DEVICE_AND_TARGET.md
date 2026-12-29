@@ -3,7 +3,7 @@
 Authorized device: vivo Y75 4G (`V2117`), India retail unit, locked bootloader.
 Firmware provenance: official full OTA package for `PD2150F_EX_A_38.21.9`
 obtained read-only from vivo's global update service — see
-[OEM_OTA_FIRMWARE_HANDOFF.md](OEM_OTA_FIRMWARE_HANDOFF.md).
+[FIRMWARE_RETRIEVAL_GUIDE.md](FIRMWARE_RETRIEVAL_GUIDE.md).
 
 ## Live device identity
 

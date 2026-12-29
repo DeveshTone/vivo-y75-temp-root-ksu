@@ -109,18 +109,16 @@ Server accepted placeholder IMEI/SN (`861234567890123`, `s_n=000CX`) when `swVer
 ## Capabilities — what this package enables
 
 - **Kernel/platform verification:** `vmlinux` + `offsets` extracted from the official `boot.img` for exact-build configuration matching (`targets/y75_389/`).
-- **Build provenance:** every artifact in this repo (`payload`, `dist/*.zip`) is tied to the exact official build SHA-256 above.
+- **Build provenance:** every artifact in this repo (`payload/`, `packages/`) is tied to the exact official build SHA-256 above.
 - **Delta recovery:** three incremental packages available to reconstruct intermediate builds read-only.
 
 ## References
 
 - Device/target configuration: [`DEVICE_AND_TARGET.md`](DEVICE_AND_TARGET.md)
 - Stable checkpoint: [`STABLE_CHECKPOINT_20261225.md`](STABLE_CHECKPOINT_20261225.md)
-- Reproducible build: [`tools/build.sh`](../../tools/build.sh)
-- Hash verification: [`tools/verify_hashes.sh`](../../tools/verify_hashes.sh)
+- Reproducible build: [`tools/build.sh`](../tools/build.sh)
+- Hash verification: [`tools/verify_hashes.sh`](../tools/verify_hashes.sh)
 
 ## License
 
-Apache-2.0 ([LICENSE](../../LICENSE)); AI-assisted adaptation noted in [`NOTICE`](../../NOTICE).
-
-</content>
+Apache-2.0 ([LICENSE](../LICENSE)); AI-assisted adaptation noted in [`NOTICE`](../NOTICE).

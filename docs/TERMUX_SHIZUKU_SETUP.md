@@ -1,6 +1,6 @@
 # Termux + Shizuku daily flow
 
-Adapted from the local `TERMUX.md` for the 2026-12-25 stable checkpoint.
+Daily-use commands for the 2026-12-25 stable checkpoint.
 
 ## Installed on the phone
 
