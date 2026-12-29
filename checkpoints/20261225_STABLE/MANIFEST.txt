@@ -12,7 +12,7 @@ Bug A fix: permmap_run() setsid + SIG_IGN + /dev/null detach (boot 39d752e3...)
 == Key hashes (payload, zips and module are shipped in this repo) ==
 185cce0526f1efcc61b718a524c2221d02e27465d47e7c3391107a63518d95ee  payload/y75_full
 40d5dfbfefe412e9673fa2b6d208cf543362f1c6fd9ebb6aaeede5064b6e9ef5  packages/y75_rootkit_20261225_stable.zip
-3e439d542a48ae6b0f9b7e06e9a387733147030e65e9af320b7e85f713724a2e  packages/y75_ksu_starter_20261229.zip
+f8f5919b0a56f64d605feaef793aae18bf9184930fb0a76b0d2e9d56b2c8db2c  packages/y75_ksu_starter_20261229.zip
 452c88eb103f8bc0a54375bc737d3aec6bbd6d9e91cb2a493770913b9f0cd432  kernelsu/kit/tmp/kernelsu-y75.ko
 2526041964337617c721eae337a39c58d04c16a4b57a09fe108c039b5c46bed5  base_dec23_payload
 
@@ -21,7 +21,7 @@ d9183f839890a8ac365edc29d7253bf6894e3fc4b2c1a31180ff8a95c6117904  ./.gitignore
 7ad6955a70f7ee47ced345f72495412c8a4834bc4a2a4a286d0a1195180183a7  ./CONTRIBUTING.md
 3b4d0135e97baa8d4ba67e05f7134c417f39fa3b3af57e777d73f5bb200c54c5  ./LICENSE
 3209532d6e13a22274221f6737c9299d15f896ac183b480b3c1c07e2ff5fb7d7  ./NOTICE
-8258bf4e98c08ceff94ff99e442aac27981aba125011bfb833ea1782916dd49f  ./README.md
+50f0c4283a8e44ebe7e9c0a88b4ce674e86b359bfc028c8ce713c4df717e377f  ./README.md
 7e35c08cd89f5706a1937c4d4dae006c07fdaf9f9b660d830f3b915bc54ad94f  ./checkpoints/20261225_STABLE/VERSION
 4ae9573553d94934c821ab65ae2dbc8565af162539f4037ee0035cd6b800e5af  ./checkpoints/20261225_STABLE/install.sh
 185cce0526f1efcc61b718a524c2221d02e27465d47e7c3391107a63518d95ee  ./checkpoints/20261225_STABLE/payload/y75_full
@@ -58,8 +58,8 @@ ad9b61a4ed2570c764fbece97822a89ea30a9fdf2e5e2308e394cd56cb4b87cd  ./kernelsu/pat
 e12f93df2308ac6f3e3d98df42798df9e9f00a53b12fadf4ac9ddcdc4515e34c  ./kernelsu/patches/0002-selinux-vendor-compat.patch
 0674294e54433293e3f86206af4594164fc278b13d8c3b83b25ff28261f28795  ./kernelsu/patches/0003-symbol_resolver-cred-donor.patch
 5850ededa71b0d27c9389eea6706ab54a1a99865c23f102e95496b16294179de  ./kernelsu/patches/0004-util-h-helpers.patch
-e725cd3a1b51b04fa1f098dd835c42d38aa8f239db8a8aa4162a1382be051ca7  ./packages/SHA256SUMS.txt
-3e439d542a48ae6b0f9b7e06e9a387733147030e65e9af320b7e85f713724a2e  ./packages/y75_ksu_starter_20261229.zip
+36ae5fda655e9e56958ef838b4f9e064d856cdc2c8f281b358f042a3448f42de  ./packages/SHA256SUMS.txt
+f8f5919b0a56f64d605feaef793aae18bf9184930fb0a76b0d2e9d56b2c8db2c  ./packages/y75_ksu_starter_20261229.zip
 40d5dfbfefe412e9673fa2b6d208cf543362f1c6fd9ebb6aaeede5064b6e9ef5  ./packages/y75_rootkit_20261225_stable.zip
 185cce0526f1efcc61b718a524c2221d02e27465d47e7c3391107a63518d95ee  ./payload/y75_full
 33bb0f681097e91b2c6c71d9f248f2e9e58356c62b66ca198472b38694b8a45b  ./src/common.h

@@ -1,15 +1,15 @@
-# SHA-256 manifest — release artifacts + third-party binaries
-# Verify with: sha256sum -c packages/SHA256SUMS.txt  (paths relative to repo root)
+# SHA-256 manifest — bundled repo artifacts + third-party reference hashes
+# In the repo root:  sha256sum -c packages/SHA256SUMS.txt  (bundled files only)
+# Release assets ship with their own flat SHA256SUMS.txt (zips only).
 
-# --- This repository ---
-40d5dfbfefe412e9673fa2b6d208cf543362f1c6fd9ebb6aaeede5064b6e9ef5  y75_rootkit_20261225_stable.zip
-3e439d542a48ae6b0f9b7e06e9a387733147030e65e9af320b7e85f713724a2e  y75_ksu_starter_20261229.zip
+# --- Bundled artifacts (paths relative to repo root) ---
+40d5dfbfefe412e9673fa2b6d208cf543362f1c6fd9ebb6aaeede5064b6e9ef5  packages/y75_rootkit_20261225_stable.zip
+f8f5919b0a56f64d605feaef793aae18bf9184930fb0a76b0d2e9d56b2c8db2c  packages/y75_ksu_starter_20261229.zip
 185cce0526f1efcc61b718a524c2221d02e27465d47e7c3391107a63518d95ee  payload/y75_full
 452c88eb103f8bc0a54375bc737d3aec6bbd6d9e91cb2a493770913b9f0cd432  kernelsu/kit/tmp/kernelsu-y75.ko
 
-# --- Third-party (NOT re-hosted; fetched from MengWanYu's Releases) ---
-# Verification only — download the signed Manager + ksud from:
-#   https://github.com/MengWanYu/4.14-GhostLock-Root/releases
-# The .ko above is compiled against KSU_VERSION=32525 + this manager signature.
-d779d0cc8aad972e801a1418ce833f0ee864785e689d944e1f877f17ecd3dbf6  KernelSU-MW-3.2.5-CoolAPK-P89watchdog-signed.apk
-30c2761e082c484825c91223cddef6814600d9ca3950ae27b7b4f2e30031a879  ksud
+# --- Third-party reference hashes (NOT re-hosted; fetch signed files from ---
+# --- https://github.com/MengWanYu/4.14-GhostLock-Root/releases and compare) ---
+# The .ko above is compiled against KSU_VERSION=32525 + this Manager signature.
+# d779d0cc8aad972e801a1418ce833f0ee864785e689d944e1f877f17ecd3dbf6  KernelSU-MW-3.2.5-CoolAPK-P89watchdog-signed.apk
+# 30c2761e082c484825c91223cddef6814600d9ca3950ae27b7b4f2e30031a879  ksud

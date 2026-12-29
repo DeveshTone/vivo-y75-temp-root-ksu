@@ -138,7 +138,7 @@ Every step by hand — root side and KernelSU side — is written out in
 | `payload/y75_full` (root) | `185cce0526f1efcc61b718a524c2221d02e27465d47e7c3391107a63518d95ee` | `tools/build.sh` / `tools/verify_hashes.sh` |
 | `packages/y75_rootkit_20261225_stable.zip` | `40d5dfbfefe412e9673fa2b6d208cf543362f1c6fd9ebb6aaeede5064b6e9ef5` | `tools/verify_hashes.sh` |
 | `kernelsu/kit/tmp/kernelsu-y75.ko` (template) | `452c88eb103f8bc0a54375bc737d3aec6bbd6d9e91cb2a493770913b9f0cd432` | `kernelsu/kit/tmp/_ko_check.py` |
-| `packages/y75_ksu_starter_20261229.zip` | `3e439d542a48ae6b0f9b7e06e9a387733147030e65e9af320b7e85f713724a2e` | `packages/SHA256SUMS.txt` |
+| `packages/y75_ksu_starter_20261229.zip` | `f8f5919b0a56f64d605feaef793aae18bf9184930fb0a76b0d2e9d56b2c8db2c` | `packages/SHA256SUMS.txt` |
 
 - **Root**: `./tools/build.sh` rebuilds `payload/y75_full` (asserts the hash
   above); `./tools/verify_hashes.sh` checks every tracked file.
