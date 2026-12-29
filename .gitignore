@@ -2,3 +2,8 @@
 *.log
 *.txt.tmp
 _tmp*
+__pycache__/
+*.pyc
+
+# keep the committed evidence logs (they are artifacts, not scratch)
+!evidence/*.log

@@ -3,18 +3,25 @@ Device: V2117 / mt6781 / PD2150F_EX_A_38.21.9 / kernel 4.14.186-gc22a764f2-dirty
 Verified boot: 8860e919-6b0d-40d3-9b60-cb8dc3db2433
 Anchor PID 10276 (uid 0, sid 10276, SigIgn 0000002000005007), Enforcing=1
 Bug A fix: permmap_run() setsid + SIG_IGN + /dev/null detach (boot 39d752e3...)
+2026-12-30: refreshed for the KernelSU late-load layer (kernelsu/, evidence/,
+  docs/KERNELSU_*, docs/LIMITATIONS.md, packages/y75_ksu_starter_*, SHA256SUMS).
+  Root payload + source hashes are UNCHANGED from 2026-12-25 (payload 185cce05...,
+  root zip 40d5dfbf...). KernelSU verified on boot a5d9b330: insmod version 32525,
+  late-load activation, Manager versionCode 32525 == module.
 
-== Key hashes (payload and zip are shipped in this repo) ==
+== Key hashes (payload, zips and module are shipped in this repo) ==
 185cce0526f1efcc61b718a524c2221d02e27465d47e7c3391107a63518d95ee  payload/y75_full
 40d5dfbfefe412e9673fa2b6d208cf543362f1c6fd9ebb6aaeede5064b6e9ef5  packages/y75_rootkit_20261225_stable.zip
+3e439d542a48ae6b0f9b7e06e9a387733147030e65e9af320b7e85f713724a2e  packages/y75_ksu_starter_20261229.zip
+452c88eb103f8bc0a54375bc737d3aec6bbd6d9e91cb2a493770913b9f0cd432  kernelsu/kit/tmp/kernelsu-y75.ko
 2526041964337617c721eae337a39c58d04c16a4b57a09fe108c039b5c46bed5  base_dec23_payload
 
 == Files in this checkpoint (sha256) ==
-809637dc3be080d232bb34f54f868aed1ca378cefff3336e088c8b6a34708fba  ./.gitignore
-9d370ea4c409d8a36e7b197af1c92b5765f50d8d5aef054f0b59ce29e13483d1  ./CONTRIBUTING.md
+d9183f839890a8ac365edc29d7253bf6894e3fc4b2c1a31180ff8a95c6117904  ./.gitignore
+7ad6955a70f7ee47ced345f72495412c8a4834bc4a2a4a286d0a1195180183a7  ./CONTRIBUTING.md
 3b4d0135e97baa8d4ba67e05f7134c417f39fa3b3af57e777d73f5bb200c54c5  ./LICENSE
-02d78c7dfbed60c2bd3b817c12ab4f9bc259278598a45aad7a06f88e50036fb7  ./NOTICE
-69416b53adc98da165cb01156bc751f0c62e6ea89a559b4c7c0ac6df4cf012ef  ./README.md
+3209532d6e13a22274221f6737c9299d15f896ac183b480b3c1c07e2ff5fb7d7  ./NOTICE
+8258bf4e98c08ceff94ff99e442aac27981aba125011bfb833ea1782916dd49f  ./README.md
 7e35c08cd89f5706a1937c4d4dae006c07fdaf9f9b660d830f3b915bc54ad94f  ./checkpoints/20261225_STABLE/VERSION
 4ae9573553d94934c821ab65ae2dbc8565af162539f4037ee0035cd6b800e5af  ./checkpoints/20261225_STABLE/install.sh
 185cce0526f1efcc61b718a524c2221d02e27465d47e7c3391107a63518d95ee  ./checkpoints/20261225_STABLE/payload/y75_full
@@ -28,10 +35,31 @@ afc9d2e5c039126890cd8ad34ab2785165915b78dfadd601ad7bed7af9d4d749  ./checkpoints/
 3718928ab9bca875c5e996117d65c3319cbe26bf220b29541750981841093715  ./checkpoints/20261225_STABLE/tmp/starter.sh
 021b6e29d9c42857653ace98376312874598689560caf17a00a039b6a0ce7c61  ./docs/DEVICE_AND_TARGET.md
 6c19d01e9a50c0c549be2f9ab9e044fae8d5367256e51b7b6d42c00ba55a30c4  ./docs/FIRMWARE_RETRIEVAL_GUIDE.md
-90dc4ee1fc5ebd54f7b492ae55586839d65e08bc84320f2e73b1092cb7831ff9  ./docs/RESEARCH_TIMELINE.md
+b49f2fa1720dc1b07067f4468f5e7795a2f66018118b5f82a45a0b6fde6891c9  ./docs/KERNELSU_LATELOAD.md
+96f6d766c5fa8eb8bc0c8f30a17a27b0904768652718c504c6b71f27216d57b3  ./docs/KERNELSU_MODULE_BUILD.md
+f067d524f6ce9d94ef70dd5f425c6f20a5ff770abc04076567219fd8733d0fa6  ./docs/LIMITATIONS.md
+8606356347438e45e32bde0d776809e8c841e158071a133c9656778a531128f6  ./docs/RESEARCH_TIMELINE.md
 9c0a6c71b1d9bb8769dc4553b47b6c2756c72d37a11ce5fddbc1f44b7898195b  ./docs/STABILITY_RESEARCH.md
 5c0b1b2e92eafe8ecd41852e1edcce5f6546713326293a9494a556788f313bbe  ./docs/STABLE_CHECKPOINT_20261225.md
 e848294ffa01cd6ce32d39a2cb0be1270f85c123a0326cddca268b305d696973  ./docs/TERMUX_SHIZUKU_SETUP.md
+88dbd3c0c711304a4428bd646a56e5d471e821bcaf9f9ed7a474365b68892429  ./evidence/README.md
+d9bbd03cf547ab8351804758628343c1e018030d10dcd9213cbf1613aff01359  ./evidence/bake_determinism.txt
+906034dbf5e4259065feb52949253343b949b7feeeae00c88c275ba88718e4e8  ./evidence/gateB_insmod.log
+e880a87fecd5d1104d55b03de9fe7fc9ba00105c98ec7c3474ee0b0a85731bee  ./evidence/gateD_lateload.log
+3cdfba0902153376c01b45c6ae57803c57cea7bcbff931ee53af44372a4f29eb  ./kernelsu/BUILD.md
+ef95730412f95971cb3cddde452dde443680968bed997fdefe574580f34f3dc5  ./kernelsu/kit/bin/ksu-up
+9489fd1e1123ce4af81824686b8e0ead0c56f6be5e3ae14be430321516e2cece  ./kernelsu/kit/install.sh
+fbdbb9dc64086c4051b48a888d25edc2500f2b5103438de315f7886649768070  ./kernelsu/kit/ksu-up-laptop.sh
+c40b66b5a80c7ea4d08a93e40dc406e786c2bc8ea3323fd65ceeee71fab03d69  ./kernelsu/kit/tmp/_ko_check.py
+056aa7e18e2fca34fee51f3501ba5847057153da0fe77b7c548703c4ef472661  ./kernelsu/kit/tmp/exported_symbols_389.txt
+452c88eb103f8bc0a54375bc737d3aec6bbd6d9e91cb2a493770913b9f0cd432  ./kernelsu/kit/tmp/kernelsu-y75.ko
+02bbf3d71def4e2a4667bda984caa5aae0fd3f55d253fd112173f0930b6d168e  ./kernelsu/kit/tmp/p1_und_abs_y75.py
+ad9b61a4ed2570c764fbece97822a89ea30a9fdf2e5e2308e394cd56cb4b87cd  ./kernelsu/patches/0001-sucompat-driver-fd-P84-P84b.patch
+e12f93df2308ac6f3e3d98df42798df9e9f00a53b12fadf4ac9ddcdc4515e34c  ./kernelsu/patches/0002-selinux-vendor-compat.patch
+0674294e54433293e3f86206af4594164fc278b13d8c3b83b25ff28261f28795  ./kernelsu/patches/0003-symbol_resolver-cred-donor.patch
+5850ededa71b0d27c9389eea6706ab54a1a99865c23f102e95496b16294179de  ./kernelsu/patches/0004-util-h-helpers.patch
+e725cd3a1b51b04fa1f098dd835c42d38aa8f239db8a8aa4162a1382be051ca7  ./packages/SHA256SUMS.txt
+3e439d542a48ae6b0f9b7e06e9a387733147030e65e9af320b7e85f713724a2e  ./packages/y75_ksu_starter_20261229.zip
 40d5dfbfefe412e9673fa2b6d208cf543362f1c6fd9ebb6aaeede5064b6e9ef5  ./packages/y75_rootkit_20261225_stable.zip
 185cce0526f1efcc61b718a524c2221d02e27465d47e7c3391107a63518d95ee  ./payload/y75_full
 33bb0f681097e91b2c6c71d9f248f2e9e58356c62b66ca198472b38694b8a45b  ./src/common.h
