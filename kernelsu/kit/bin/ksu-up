@@ -1,0 +1,65 @@
+#!/data/data/com.termux/files/usr/bin/sh
+# ============================================================================
+# ksu-up - daily KernelSU bring-up for vivo Y75 V2117 (Termux-only, after `root`).
+#
+# RAM-only. Bakes + loads the KernelSU module for THIS boot, then runs the
+# canonical `ksud late-load` activation (mount-ns switch, sepolicy.rule,
+# system.prop, service scripts, Manager refresh). A reboot returns the phone
+# to stock; run `root` then `ksu-up` again.
+#
+# Safety: ONE insmod attempt per boot. The baked module is static-verified
+# (KO_STATIC_OK) before it is ever loaded. Re-running when KernelSU is already
+# live is a no-op (it only prints status) - reboot to set up again.
+#
+# Usage:  ksu-up          (after `root`)
+# Env:    KSU_SU  root command (default: su)
+#         KSU_KIT kit dir     (default: $PREFIX/share/y75_ksu_kit)
+# ============================================================================
+set -u
+PREFIX=${PREFIX:-/data/data/com.termux/files/usr}
+KIT=${KSU_KIT:-$PREFIX/share/y75_ksu_kit}
+L=/data/local/tmp
+KSU_SU=${KSU_SU:-su}
+MGR=me.weishu.kernelsu
+RU() { "$KSU_SU" -c "$1"; }
+say() { echo "[*] $*"; }
+die() { echo "[!] $*"; exit 1; }
+
+# --- 0. root required ---
+command -v "$KSU_SU" >/dev/null 2>&1 || die "'$KSU_SU' not found - install the root kit first"
+RU 'id' 2>/dev/null | grep -q 'uid=0' || die "no root - run \`root\` first (Shizuku must be running)"
+BOOT=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null)
+[ -n "$BOOT" ] || die "cannot read boot_id"
+
+# --- 1. load the module if not already live (ONE insmod attempt per boot) ---
+if RU '[ -d /sys/module/kernelsu ] && echo Y' 2>/dev/null | grep -q Y; then
+  say "KernelSU already live this boot - nothing to do (reboot to set up again)"
+else
+  [ -f "$KIT/kernelsu-y75.ko" ] || die "kit missing at $KIT - run install.sh first"
+  if RU "cat $L/ksu_up_bootid 2>/dev/null" 2>/dev/null | grep -q "$BOOT"; then
+    die "insmod already attempted this boot and is not live - REBOOT, then run ksu-up once"
+  fi
+  command -v python3 >/dev/null 2>&1 || die "python3 missing - run: pkg install python"
+  SLIDE=$(RU "$L/y75_full perfslide" 2>/dev/null | grep -o 'slide=0x[0-9a-f]*' | tail -1 | cut -d= -f2)
+  [ -n "$SLIDE" ] || die "could not read KASLR slide (is $L/y75_full present?)"
+  say "slide=$SLIDE  baking"
+  python3 "$KIT/p1_und_abs_y75.py" --in "$KIT/kernelsu-y75.ko" --out "$KIT/baked.ko" --slide "$SLIDE" >/dev/null || die "bake failed"
+  CHK=$(python3 "$KIT/_ko_check.py" "$KIT/baked.ko" "$SLIDE" 2>/dev/null | tail -1)
+  [ "$CHK" = "KO_STATIC_OK" ] || die "static check failed ($CHK) - NOT loading"
+  say "KO_STATIC_OK - loading (one attempt)"
+  RU "echo $BOOT > $L/ksu_up_bootid" >/dev/null 2>&1
+  RU "cp $KIT/baked.ko $L/ksu-baked.ko && chmod 644 $L/ksu-baked.ko && insmod $L/ksu-baked.ko; echo INSMOD_RC=\$?" 2>/dev/null | tail -1
+  RU '[ -d /sys/module/kernelsu ] && echo Y' 2>/dev/null | grep -q Y || die "module not live after insmod - do NOT retry this boot; reboot then run ksu-up once"
+  say "activating: ksud late-load (sepolicy + system.prop + services + Manager)"
+  RU "/data/adb/ksud late-load --package-name $MGR" >/dev/null 2>&1
+  sleep 5
+fi
+
+# --- 2. status ---
+say "---- status ----"
+say "boot:     $(RU 'cut -c1-8 /proc/sys/kernel/random/boot_id' 2>/dev/null)"
+say "kernelsu: $(RU 'grep -c "^kernelsu " /proc/modules' 2>/dev/null)/1 live"
+say "enforce:  $(RU 'getenforce' 2>/dev/null)"
+echo "--- ksud debug info ---"
+RU '/data/adb/ksud debug info 2>/dev/null'
+say "done - open the KernelSU Manager app; it should show Working."
